@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Atlas",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Completed the search experience review and shared the next-round designs.",
+      "priority": "High",
+      "summary": "A faster, more helpful way for contributors to find project knowledge."
+    },
+    {
+      "name": "Beacon",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Integration testing surfaced an API dependency that needs a decision this week.",
+      "priority": "Medium",
+      "summary": "A shared notifications service for timely, useful team updates."
+    },
+    {
+      "name": "Canopy",
+      "owner": "Sam Rivera",
+      "status": "Complete",
+      "recentActivity": "The accessibility audit passed and the release notes are ready.",
+      "priority": "Low",
+      "summary": "A set of accessible interface patterns for product teams."
+    }
+  ]
+}

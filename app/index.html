@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick pulse check on project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module">
+      const state = document.querySelector("#project-state");
+      const projectList = document.querySelector("#project-list");
+
+      function showState(message, className) {
+        state.textContent = message;
+        state.className = className;
+        state.hidden = false;
+      }
+
+      function makeTextElement(tagName, className, value) {
+        const element = document.createElement(tagName);
+        if (className) element.className = className;
+        element.textContent = value;
+        return element;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("li");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.append(makeTextElement("h2", "", project.name));
+
+        const status = makeTextElement("span", "project-status", project.status);
+        status.dataset.status = project.status;
+        header.append(status);
+        card.append(header);
+
+        const owner = document.createElement("p");
+        owner.append(makeTextElement("span", "project-owner", "Owner: "));
+        owner.append(document.createTextNode(project.owner));
+        card.append(owner);
+
+        card.append(makeTextElement("p", "project-summary", project.summary));
+
+        const priority = document.createElement("p");
+        priority.append(document.createTextNode("Priority: "));
+        const priorityBadge = makeTextElement("span", "project-priority", project.priority);
+        priorityBadge.dataset.priority = project.priority;
+        priority.append(priorityBadge);
+        card.append(priority);
+
+        card.append(makeTextElement("p", "project-activity", project.recentActivity));
+        return card;
+      }
+
+      function isProjectRecord(project) {
+        return project && ["name", "owner", "status", "recentActivity", "priority", "summary"]
+          .every((field) => typeof project[field] === "string" && project[field].trim().length > 0);
+      }
+
+      try {
+        const response = await fetch("project-data.json");
+        if (!response.ok) throw new Error("Project data could not be loaded.");
+
+        const data = await response.json();
+        if (!data || !Array.isArray(data.projects) || !data.projects.every(isProjectRecord)) {
+          throw new Error("Project data has an invalid format.");
+        }
+
+        if (data.projects.length === 0) {
+          showState("There are no projects to show yet.", "empty-state");
+        } else {
+          const cards = data.projects.map(createProjectCard);
+          projectList.replaceChildren(...cards);
+          projectList.hidden = false;
+          state.hidden = true;
+        }
+      } catch {
+        showState("Project information is unavailable right now. Please try again later.", "error-state");
+      }
+    </script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <h1>Project Pulse</h1>
+        <p>A clear snapshot of what teams are building and what needs attention.</p>
+      </header>
+      <section class="projects-heading" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <p id="project-state" class="loading-state" role="status" aria-live="polite">Loading projects…</p>
+        <ul id="project-list" class="project-grid" aria-label="Project updates" hidden></ul>
+      </section>
+    </main>
+  </body>
+</html>
